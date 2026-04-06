@@ -8,255 +8,310 @@
 <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
 
 <style>
-body{margin:0;font-family:Arial;background:linear-gradient(#dbeeff,#ffffff);}
+body {
+    margin: 0;
+    font-family: Arial;
+    background: linear-gradient(#dbeeff, #ffffff);
+}
 
-.header{display:flex;padding:10px;background:#0d6efd;color:white;}
-.header input{flex:1;padding:8px;border-radius:20px;border:none;}
+.header {
+    display: flex;
+    padding: 10px;
+    background: #0d6efd;
+    color: white;
+}
 
-.card{background:white;padding:20px;border-radius:20px;width:300px;margin:auto;margin-top:40px;box-shadow:0 5px 15px rgba(0,0,0,0.1);text-align:center;}
+.header input {
+    flex: 1;
+    padding: 8px;
+    border-radius: 20px;
+    border: none;
+}
 
-input,select{width:100%;padding:10px;margin-top:10px;border-radius:10px;border:1px solid #ccc;}
-button{width:100%;padding:10px;margin-top:10px;border:none;border-radius:20px;background:#0d6efd;color:white;font-weight:bold;}
+.card {
+    background: white;
+    padding: 20px;
+    border-radius: 20px;
+    width: 300px;
+    margin: auto;
+    margin-top: 40px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    text-align: center;
+}
 
-.home,.carrinho,#mapaEntrega{display:none;padding:20px;}
+input, select {
+    width: 100%;
+    padding: 10px;
+    margin-top: 10px;
+    border-radius: 10px;
+    border: 1px solid #ccc;
+}
 
-.produtos{display:flex;flex-wrap:wrap;justify-content:space-around;}
-.card-produto{width:45%;background:white;margin:5px;padding:10px;border-radius:10px;}
+button {
+    width: 100%;
+    padding: 10px;
+    margin-top: 10px;
+    border: none;
+    border-radius: 20px;
+    background: #0d6efd;
+    color: white;
+    font-weight: bold;
+}
 
-#mapaReal{height:400px;border-radius:15px;}
+.home, .carrinho, #mapaEntrega {
+    display: none;
+    padding: 20px;
+}
+
+.produtos {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-around;
+}
+
+.card-produto {
+    width: 45%;
+    background: white;
+    margin: 5px;
+    padding: 10px;
+    border-radius: 10px;
+}
+
+#mapaReal {
+    height: 400px;
+    border-radius: 15px;
+}
 </style>
 </head>
 
 <body>
 
 <div id="login">
-<div class="card">
-<h1>💙 MELJAD</h1>
-
-<input id="email" placeholder="Email">
-<input id="senha" type="password" placeholder="Senha">
-
-<button onclick="entrar()">Entrar</button>
-<button onclick="loginGoogle()">Google</button>
-<button onclick="loginFacebook()">Facebook</button>
-
-<p> Seu assistente</p>
-</div>
+    <div class="card">
+        <h1>💙 MELJAD</h1>
+        <input id="email" placeholder="Email">
+        <input id="senha" type="password" placeholder="Senha">
+        <button onclick="entrar()">Entrar</button>
+        <button onclick="loginGoogle()">Google</button>
+        <button onclick="loginFacebook()">Facebook</button>
+        <p>Seu assistente</p>
+    </div>
 </div>
 
 <div id="home" class="home">
-<div class="header">
-<input id="busca" placeholder=" Buscar loja" onkeyup="buscar()">
-</div>
-
-<h2> Lojas</h2>
-<div class="produtos" id="produtos"></div>
+    <div class="header">
+        <input id="busca" placeholder="Buscar loja" onkeyup="buscar()">
+    </div>
+    <h2>Lojas</h2>
+    <div class="produtos" id="produtos"></div>
 </div>
 
 <div id="carrinhoTela" class="carrinho">
+    <h2>Carrinho</h2>
+    <div id="itensCarrinho"></div>
 
-<h2> Carrinho</h2>
-<div id="itensCarrinho"></div>
+    <h3>Endereço</h3>
+    <select id="regiao">
+        <option value="">Região</option>
+        <option>Sul</option><option>Sudeste</option>
+        <option>Norte</option><option>Nordeste</option>
+        <option>Centro-Oeste</option>
+    </select>
+    <input id="cidade" placeholder="Cidade">
+    <input id="bairro" placeholder="Bairro">
+    <input id="rua" placeholder="Rua">
+    <input id="cep" placeholder="CEP">
+    <input id="Complemento" placeholder="Complemento">
 
-<h3> Endereço</h3>
-
-<select id="regiao">
-<option value="">Região</option>
-<option>Sul</option><option>Sudeste</option>
-<option>Norte</option><option>Nordeste</option>
-<option>Centro-Oeste</option>
-</select>
-
-<input id="cidade" placeholder="Cidade">
-<input id="bairro" placeholder="Bairro">
-<input id="rua" placeholder="Rua">
-<input id="cep" placeholder="CEP">
-<input id="Complemento" placeholder="Complemento">
-
-<button onclick="finalizarCompra()">Finalizar</button>
-
+    <button onclick="finalizarCompra()">Finalizar</button>
 </div>
 
 <div id="mapaEntrega">
-<h2>Entrega em tempo real</h2>
-<div id="mapaReal"></div>
-<h3 id="tempo"></h3>
+    <h2>Entrega em tempo real</h2>
+    <div id="mapaReal"></div>
+    <h3 id="tempo"></h3>
 </div>
 
 <script>
 
 let usuarios = [
-{email:"estefanydacunha@gmail.com",senha:"123456"},
-{email:"mayconmoraes@gmail.com",senha:"abc123"},
-{email:"daviaugusto@gmail.com",senha:"789xyz"},
-{email:"jonathandeluca@gmail.com",senha:"senha456"},
-{email:"linconruan@gmail.com",senha:"ruan2024"}
-]
+    {email:"estefanydacunha@gmail.com", senha:"123456"},
+    {email:"mayconmoraes@gmail.com", senha:"abc123"},
+    {email:"daviaugusto@gmail.com", senha:"789xyz"},
+    {email:"jonathandeluca@gmail.com", senha:"senha456"},
+    {email:"linconruan@gmail.com", senha:"ruan2024"}
+];
 
 const lojas = [
-{nome:"Nike"},{nome:"Adidas"},{nome:"Puma"},
-{nome:"Condor"},{nome:"Carrefour"},{nome:"Atacadão"},
-{nome:"Magazine Luiza"},{nome:"Casas Bahia"},
-{nome:"Condor"},{nome:"Havan"}
-]
+    {nome:"Nike"},{nome:"Adidas"},{nome:"Puma"},
+    {nome:"Condor"},{nome:"Carrefour"},{nome:"Atacadão"},
+    {nome:"Magazine Luiza"},{nome:"Casas Bahia"},
+    {nome:"Havan"}
+];
 
-let carrinho=[]
+let carrinho = [];
+let mapa, drone;
 
 function entrar(){
-let user = usuarios.find(u=>u.email==email.value && u.senha==senha.value)
-if(user){abrirApp()}else{alert("Login incorreto")}
+    let user = usuarios.find(u => u.email == email.value && u.senha == senha.value);
+    if(user){ abrirApp(); }
+    else{ alert("Login incorreto"); }
 }
 
 function loginGoogle(){
-let e=prompt("Email Google:")
-let s=prompt("Senha:")
-let t=prompt("Telenfone:")
-if(e&&s){usuarios.push({email:e,senha:s});abrirApp()}
+    let e = prompt("Email Google:");
+    let s = prompt("Senha:");
+    if(e && s){ usuarios.push({email:e, senha:s}); abrirApp(); }
 }
 
 function loginFacebook(){
-let e=prompt("Email Facebook:")
-let s=prompt("Senha:")
-let t=prompt("Telefone:")
-if(e&&s){usuarios.push({email:e,senha:s});abrirApp()}
-}
-
-if(!login.value||!email.value||!senha.value||!telefone.value){
-alert("Preencha tudo!")
-return
+    let e = prompt("Email Facebook:");
+    let s = prompt("Senha:");
+    if(e && s){ usuarios.push({email:e, senha:s}); abrirApp(); }
 }
 
 function abrirApp(){
-login.style.display="none"
-home.style.display="block"
-mostrarLojas()
+    login.style.display = "none";
+    home.style.display = "block";
+    mostrarLojas();
 }
 
 function mostrarLojas(){
-produtos.innerHTML=""
-lojas.forEach(l=>{
-produtos.innerHTML+=`
-<div class="card-produto">
-<h3>${l.nome}</h3>
-<button onclick="abrirLoja('${l.nome}')">Entrar</button>
-</div>`
-})
+    produtos.innerHTML = "";
+    lojas.forEach(l => {
+        produtos.innerHTML += `
+        <div class="card-produto">
+            <h3>${l.nome}</h3>
+            <button onclick="abrirLoja('${l.nome}')">Entrar</button>
+        </div>`;
+    });
 }
 
 function buscar(){
-let t=busca.value.toLowerCase()
-produtos.innerHTML=""
-lojas.filter(l=>l.nome.toLowerCase().includes(t))
-.forEach(l=>{
-produtos.innerHTML+=`
-<div class="card-produto">
-<h3>${l.nome}</h3>
-<button onclick="abrirLoja('${l.nome}')">Entrar</button>
-</div>`
-})
+    let t = busca.value.toLowerCase();
+    produtos.innerHTML = "";
+    lojas.filter(l => l.nome.toLowerCase().includes(t))
+         .forEach(l => {
+            produtos.innerHTML += `
+            <div class="card-produto">
+                <h3>${l.nome}</h3>
+                <button onclick="abrirLoja('${l.nome}')">Entrar</button>
+            </div>`;
+         });
 }
 
 function abrirLoja(nome){
-produtos.innerHTML=`<h2>${nome}</h2>`
-for(let i=0;i<6;i++){
-let preco=Math.floor(Math.random()*500)+50
-produtos.innerHTML+=`
-<div class="card-produto">
-<h4>Produto ${i+1}</h4>
-<p>R$ ${preco}</p>
-<button onclick="add('Produto ${i+1}','${preco}')">Comprar</button>
-</div>`
-}
+    produtos.innerHTML = `<h2>${nome}</h2>`;
+    for(let i=0;i<6;i++){
+        let preco = Math.floor(Math.random()*500)+50;
+        produtos.innerHTML += `
+        <div class="card-produto">
+            <h4>Produto ${i+1}</h4>
+            <p>R$ ${preco}</p>
+            <button onclick="add('Produto ${i+1}','${preco}')">Comprar</button>
+        </div>`;
+    }
 }
 
 function add(n,p){
-carrinho.push({n,p})
-abrirCarrinho()
+    carrinho.push({n,p});
+    abrirCarrinho();
 }
 
 function abrirCarrinho(){
-home.style.display="none"
-carrinhoTela.style.display="block"
-
-itensCarrinho.innerHTML=""
-carrinho.forEach(i=>{
-itensCarrinho.innerHTML+=`<p>${i.n} - R$ ${i.p}</p>`
-})
+    home.style.display = "none";
+    carrinhoTela.style.display = "block";
+    itensCarrinho.innerHTML = "";
+    carrinho.forEach(i => {
+        itensCarrinho.innerHTML += `<p>${i.n} - R$ ${i.p}</p>`;
+    });
 }
 
 function finalizarCompra(){
+    if(!regiao.value || !cidade.value || !bairro.value || !rua.value || !cep.value){
+        alert("Preencha tudo!");
+        return;
+    }
 
-if(!regiao.value||!cidade.value||!bairro.value||!rua.value||!cep.value){
-alert("Preencha tudo!")
-return
+    let tempoEntrega = Math.floor(Math.random()*10)+5;
+
+    carrinhoTela.style.display = "none";
+    mapaEntrega.style.display = "block";
+
+    setTimeout(()=>{
+        iniciarMapa();
+        contagem(tempoEntrega);
+    },500);
 }
 
-let tempoEntrega=Math.floor(Math.random()*10)+5
+function iniciarMapa() {
+  
+    let endereco = `${rua.value}, ${bairro.value}, ${cidade.value}, ${regiao.value}, Brasil`;
 
-carrinhoTela.style.display="none"
-mapaEntrega.style.display="block"
+    fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(endereco)}`)
+        .then(response => response.json())
+        .then(data => {
+            if(data.length === 0){
+                alert("Endereço não encontrado! Usando coordenadas padrão.");
+                data = [{lat: -25.46, lon: -49.28}];
+            }
+            let destino = [parseFloat(data[0].lat), parseFloat(data[0].lon)];
 
-setTimeout(()=>{
-iniciarMapa()
-contagem(tempoEntrega)
-},500)
+            if(navigator.geolocation){
+                navigator.geolocation.getCurrentPosition((pos)=>{
+                    let inicio = [pos.coords.latitude, pos.coords.longitude];
 
-}
+                    mapa = L.map('mapaReal').setView(inicio, 13);
+                    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(mapa);
 
-let mapa, drone
+                    L.marker(destino).addTo(mapa).bindPopup("Entrega");
+                    drone = L.marker(inicio).addTo(mapa);
 
-function iniciarMapa(){
+                    animarDrone(inicio,destino);
 
-let inicio=[-25.45,-49.27]
-let destino=[-25.46,-49.28]
+                }, (err)=>{
+                    alert("Não foi possível obter sua localização. Usando coordenadas padrão.");
+                    let inicio = [-25.45, -49.27];
+                    mapa = L.map('mapaReal').setView(inicio, 13);
+                    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(mapa);
+                    L.marker(destino).addTo(mapa).bindPopup("Entrega");
+                    drone = L.marker(inicio).addTo(mapa);
+                    animarDrone(inicio,destino);
+                });
+            } else {
+                alert("Seu navegador não suporta geolocalização.");
+            }
 
-mapa = L.map('mapaReal').setView(inicio,13)
-
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(mapa)
-
-L.marker(destino).addTo(mapa).bindPopup("Entrega")
-
-drone = L.marker(inicio).addTo(mapa)
-
-animarDrone(inicio,destino)
-
+        })
+        .catch(err => alert("Erro ao buscar endereço: "+err));
 }
 
 function animarDrone(inicio,destino){
+    let lat=inicio[0], lng=inicio[1];
+    let passos=20, i=0;
 
-let lat=inicio[0]
-let lng=inicio[1]
-let passos=20
-let i=0
+    let intervalo=setInterval(()=>{
+        lat += (destino[0]-inicio[0])/passos;
+        lng += (destino[1]-inicio[1])/passos;
 
-let intervalo=setInterval(()=>{
+        drone.setLatLng([lat,lng]);
 
-lat += (destino[0]-inicio[0])/passos
-lng += (destino[1]-inicio[1])/passos
+        i++;
+        if(i>=passos) clearInterval(intervalo);
 
-drone.setLatLng([lat,lng])
-
-i++
-
-if(i>=passos){
-clearInterval(intervalo)
-}
-
-},500)
-
+    },500);
 }
 
 function contagem(t){
-let intervalo=setInterval(()=>{
-t--
-tempo.innerText=" Chegando em: "+t+"s"
-if(t<=0){
-clearInterval(intervalo)
-tempo.innerText="Entregue!"
+    let intervalo=setInterval(()=>{
+        t--;
+        tempo.innerText=" Chegando em: "+t+"s";
+        if(t<=0){
+            clearInterval(intervalo);
+            tempo.innerText="Entregue!";
+        }
+    },1000);
 }
-},1000)
-}
-
 </script>
 
 </body>
